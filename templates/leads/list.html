@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+    <div class="header-row"><h1>Leads</h1><a class="btn" href="{% url 'leads:create' %}">+ Lead</a></div>
+    <table>
+        <tr><th>Mijoz</th><th>Manba</th><th>Service</th><th>Bosqich</th></tr>
+        {% for item in leads %}
+            <tr><td>{{ item.client_name }}</td><td>{{ item.source }}</td><td>{{ item.interested_service }}</td><td>{{ item.get_stage_display }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats-grid">
+    <div class="stat"><h3>Jami mijozlar</h3><p>{{ total_clients }}</p></div>
+    <div class="stat"><h3>Aktiv loyihalar</h3><p>{{ active_projects }}</p></div>
+    <div class="stat"><h3>Tugagan loyihalar</h3><p>{{ completed_projects }}</p></div>
+    <div class="stat"><h3>Kechikkan tasklar</h3><p>{{ overdue_tasks }}</p></div>
+    <div class="stat"><h3>Oylik daromad</h3><p>{{ monthly_income }}</p></div>
+</div>
+<div class="card">
+    <h2>KPI</h2>
+    <p>Deadline: {{ kpi.deadline_performance }} | Quality: {{ kpi.task_quality }} | Activity: {{ kpi.activity }} | Impact: {{ kpi.project_impact }}</p>
+</div>
+<div class="chart-grid">
+    <section class="card"><h2>Oylik daromad</h2><canvas id="monthlyChart"></canvas></section>
+    <section class="card"><h2>Yillik daromad</h2><canvas id="annualChart"></canvas></section>
+</div>
+{{ monthly_income_chart|json_script:"monthly-chart-data" }}
+{{ annual_income_chart|json_script:"annual-chart-data" }}
+<script>
+const monthlyData = JSON.parse(document.getElementById('monthly-chart-data').textContent);
+const annualData = JSON.parse(document.getElementById('annual-chart-data').textContent);
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {labels: monthlyData.map(x => x.label), datasets: [{label: 'Daromad', data: monthlyData.map(x => x.value)}]}
+});
+new Chart(document.getElementById('annualChart'), {
+    type: 'bar',
+    data: {labels: annualData.map(x => x.label), datasets: [{label: 'Daromad', data: annualData.map(x => x.value)}]}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+from django import forms
+
+from projects.models import Project
+
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = [
+            "name",
+            "client",
+            "start_date",
+            "end_date",
+            "developer",
+            "designer",
+            "marketing",
+            "progress",
+            "status",
+        ]
+        widgets = {
+            "start_date": forms.DateInput(attrs={"type": "date"}),
+            "end_date": forms.DateInput(attrs={"type": "date"}),
+        }

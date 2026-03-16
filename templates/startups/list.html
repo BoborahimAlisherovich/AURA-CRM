@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+    <div class="header-row"><h1>Startup Ideas</h1><a class="btn" href="{% url 'startups:create' %}">+ Idea</a></div>
+    <table>
+        <tr><th>Nomi</th><th>Target</th><th>Monetizatsiya</th><th>Status</th></tr>
+        {% for item in ideas %}
+            <tr><td>{{ item.name }}</td><td>{{ item.target_audience }}</td><td>{{ item.monetization }}</td><td>{{ item.get_status_display }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+:root {
+    --bg: #f4f1ea;
+    --card: #ffffff;
+    --text: #202124;
+    --muted: #666;
+    --brand: #0d6e6e;
+    --accent: #e3872d;
+    --border: #dfd9ce;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; background: radial-gradient(circle at top right, #f6e9d8, #f4f1ea 42%); color: var(--text); }
+.layout { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.sidebar { background: linear-gradient(180deg, #134e4a, #0d6e6e); color: #fff; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
+.brand { font-size: 24px; font-weight: 700; margin-bottom: 10px; letter-spacing: .5px; }
+.sidebar nav { display: grid; gap: 8px; }
+.sidebar a { color: #f1f7f7; text-decoration: none; padding: 8px 10px; border-radius: 8px; }
+.sidebar a:hover { background: rgba(255, 255, 255, .12); }
+.logout { margin-top: auto; background: rgba(0, 0, 0, .15); }
+.content { padding: 24px; }
+.card, .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: 0 8px 18px rgba(20, 20, 20, .04); }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.header-row { display: flex; justify-content: space-between; align-items: center; }
+.btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px 12px; text-decoration: none; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.form-grid p { display: grid; gap: 6px; }
+input, select, textarea { width: 100%; padding: 8px; border: 1px solid #cfc7b9; border-radius: 8px; }
+.alert { margin-bottom: 12px; background: #e2f6ef; border: 1px solid #9ed3bf; padding: 8px 10px; border-radius: 8px; }
+.auth-page { display: grid; place-items: center; min-height: 100vh; }
+.auth-card { width: min(420px, 92%); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: sticky; top: 0; z-index: 5; }
+}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+    <h1>Employees</h1>
+    <table>
+        <tr><th>Ism</th><th>Lavozim</th><th>Role</th><th>Oylik KPI</th><th>Bajarilgan task</th></tr>
+        {% for item in employees %}
+            <tr><td>{{ item.full_name }}</td><td>{{ item.position }}</td><td>{{ item.get_role_display }}</td><td>{{ item.monthly_kpi }}</td><td>{{ item.completed_tasks }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

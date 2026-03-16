@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat"><h3>Jami daromad</h3><p>{{ income_total }}</p></div>
+    <div class="stat"><h3>Jami xarajat</h3><p>{{ expense_total }}</p></div>
+    <div class="stat"><h3>Sof foyda</h3><p>{{ net_profit }}</p></div>
+    <div class="stat"><h3>Oylik daromad</h3><p>{{ this_month_income }}</p></div>
+</div>
+<section class="card">
+    <div class="header-row"><h1>Finance Entries</h1><a class="btn" href="{% url 'finance:create' %}">+ Yozuv</a></div>
+    <table>
+        <tr><th>Nomi</th><th>Turi</th><th>Summa</th><th>Sana</th><th>Xizmat</th></tr>
+        {% for item in entries %}
+            <tr><td>{{ item.title }}</td><td>{{ item.get_entry_type_display }}</td><td>{{ item.amount }}</td><td>{{ item.date }}</td><td>{{ item.service_category }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+<section class="card">
+    <h2>Oylik statistika</h2>
+    <canvas id="financeChart"></canvas>
+</section>
+{{ monthly_chart|json_script:"finance-monthly-data" }}
+<script>
+const data = JSON.parse(document.getElementById('finance-monthly-data').textContent);
+new Chart(document.getElementById('financeChart'), {
+    type: 'line',
+    data: {labels: data.map(x => x.label), datasets: [{label: 'Daromad', data: data.map(x => x.value)}]}
+});
+</script>
+{% endblock %}
