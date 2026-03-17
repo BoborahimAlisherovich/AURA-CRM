@@ -1,12 +1,72 @@
 {% extends 'base.html' %}
+{% block header_title %}Startaplar Boshqaruvchisi{% endblock %}
+
 {% block content %}
-<section class="card">
-    <div class="header-row"><h1>Startup Ideas</h1><a class="btn" href="{% url 'startups:create' %}">+ Idea</a></div>
-    <table>
-        <tr><th>Nomi</th><th>Target</th><th>Monetizatsiya</th><th>Status</th></tr>
+<div class="flex flex-col h-full">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Ichki Startaployihalar</h2>
+            <p class="text-sm text-gray-500">Yangi g'oyalar va AURA Startaplar ekotizimi</p>
+        </div>
+        <a href="{% url 'startups:create' %}" class="bg-brand-accent hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-soft transition-colors flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb"></i> Yangi G'oya
+        </a>
+    </div>
+
+    <!-- Table grids -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for item in ideas %}
-            <tr><td>{{ item.name }}</td><td>{{ item.target_audience }}</td><td>{{ item.monetization }}</td><td>{{ item.get_status_display }}</td></tr>
+        <div class="bg-white rounded-xl shadow-card border border-gray-100 hover:shadow-lg transition-shadow relative overflow-hidden group">
+            
+            <div class="h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+            
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="bg-blue-50 p-3 rounded-lg text-brand-accent">
+                        <i class="fa-solid fa-rocket text-xl"></i>
+                    </div>
+                    {% if item.status == 'idea' %}
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">G'oya</span>
+                    {% elif item.status == 'mvp' %}
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">MVP Bosqichi</span>
+                    {% elif item.status == 'launch' %}
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-brand-accent text-white">Ishga tushdi</span>
+                    {% else %}
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Scale qilinmoqda</span>
+                    {% endif %}
+                </div>
+                
+                <h3 class="text-lg font-bold text-gray-900 mb-2 truncate">{{ item.name }}</h3>
+                
+                <div class="space-y-3 mb-4">
+                    <div>
+                        <span class="text-xs text-gray-400 uppercase tracking-wide font-semibold block mb-1">Target Auditoriya</span>
+                        <p class="text-sm text-gray-700 truncate"><i class="fa-solid fa-users text-gray-400 mr-2"></i>{{ item.target_audience }}</p>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 uppercase tracking-wide font-semibold block mb-1">Monetizatsiya</span>
+                        <p class="text-sm text-gray-700 truncate"><i class="fa-solid fa-money-bill-wave text-green-500 mr-2"></i>{{ item.monetization }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-50 border-t border-gray-100 px-6 py-3 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-0 w-full">
+                <button class="text-sm font-medium text-brand-accent hover:text-blue-700">Batafsil ko'rish</button>
+                <div class="flex gap-2 text-gray-400">
+                    <button class="hover:text-yellow-600"><i class="fa-solid fa-pen"></i></button>
+                    <button class="hover:text-red-500"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-16 bg-white rounded-xl border border-dashed border-gray-300 text-center flex flex-col items-center justify-center">
+            <i class="fa-regular fa-lightbulb text-5xl mb-4 text-gray-300"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-1">Kompaniya bazasida startap g'oyalar yo'q</h3>
+            <p class="text-gray-500 mb-4 text-sm">Yangi innovatsion mahsulotlar yaratish vaqtidir.</p>
+            <a href="{% url 'startups:create' %}" class="text-brand-accent hover:underline text-sm font-medium">Birinchi g'oyani qo'shish</a>
+        </div>
         {% endfor %}
-    </table>
-</section>
+    </div>
+</div>
 {% endblock %}

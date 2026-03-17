@@ -1,12 +1,92 @@
 {% extends 'base.html' %}
+{% block header_title %}Leadlar (Sotuv Voronkasi){% endblock %}
+
 {% block content %}
-<section class="card">
-    <div class="header-row"><h1>Leads</h1><a class="btn" href="{% url 'leads:create' %}">+ Lead</a></div>
-    <table>
-        <tr><th>Mijoz</th><th>Manba</th><th>Service</th><th>Bosqich</th></tr>
-        {% for item in leads %}
-            <tr><td>{{ item.client_name }}</td><td>{{ item.source }}</td><td>{{ item.interested_service }}</td><td>{{ item.get_stage_display }}</td></tr>
-        {% endfor %}
-    </table>
-</section>
+<div class="flex flex-col h-full">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Leadlar Ro'yxati</h2>
+            <p class="text-sm text-gray-500">Mijoz bo'lish ehtimoli bor barcha kontaktlar</p>
+        </div>
+        <a href="{% url 'leads:create' %}" class="bg-brand-accent hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-soft transition-colors flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Yangi Lead
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white border border-gray-200 rounded-xl shadow-soft overflow-hidden">
+        <div class="p-4 border-b border-gray-200 bg-gray-50/50 flex gap-4 items-center">
+            <div class="relative flex-1 max-w-md">
+                <input type="text" placeholder="Leadlarni qidirish..." class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-brand-accent focus:border-brand-accent bg-white">
+                <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400"></i>
+            </div>
+            <select class="border border-gray-200 rounded-lg text-sm py-2 px-3 focus:ring-brand-accent focus:border-brand-accent bg-white text-gray-600">
+                <option value="">Barcha bosqichlar</option>
+                <option value="new">Yangi</option>
+                <option value="contacted">Aloqa qilindi</option>
+                <option value="proposal">Taklif yuborildi</option>
+                <option value="negotiation">Muzokara</option>
+                <option value="contract">Shartnoma</option>
+            </select>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50/80 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        <th class="py-4 px-6">Mijoz Ismi / Kompaniya</th>
+                        <th class="py-4 px-6">Manba</th>
+                        <th class="py-4 px-6">Xizmat Qiziqishi</th>
+                        <th class="py-4 px-6">Bosqich</th>
+                        <th class="py-4 px-6 text-right">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for item in leads %}
+                    <tr class="hover:bg-blue-50/30 transition-colors group">
+                        <td class="py-4 px-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm">
+                                    {{ item.client_name.0|upper }}
+                                </div>
+                                <div class="font-medium text-gray-800">{{ item.client_name }}</div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6 text-sm text-gray-600">
+                            {{ item.source|default:"—" }}
+                        </td>
+                        <td class="py-4 px-6 text-sm font-medium text-gray-700">
+                            {{ item.interested_service|default:"—" }}
+                        </td>
+                        <td class="py-4 px-6">
+                            {% if item.stage == 'new' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Yangi</span>
+                            {% elif item.stage == 'contacted' or item.stage == 'negotiation' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">{{ item.get_stage_display }}</span>
+                            {% elif item.stage == 'contract' or item.stage == 'paid' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">{{ item.get_stage_display }}</span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">{{ item.get_stage_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-6 text-right opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="flex justify-end gap-2 text-sm">
+                                <a href="#" class="p-1.5 text-gray-400 hover:text-brand-accent hover:bg-blue-50 rounded" title="Tahrirlash"><i class="fa-solid fa-pen"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-gray-500">
+                            <i class="fa-solid fa-folder-open text-4xl mb-3 text-gray-300"></i>
+                            <p>Hozircha leadlar mavjud emas</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

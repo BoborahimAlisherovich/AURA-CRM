@@ -41,6 +41,11 @@ def get_dashboard_metrics():
         "project_impact": Task.objects.aggregate(total=Sum("impact_score"))["total"] or 0,
     }
 
+    # Task Status Distribution
+    task_statuses = list(Task.objects.values("status").annotate(count=Count("id")))
+    status_map = dict(Task.Status.choices)
+    task_status_chart = [{"label": status_map.get(x["status"], x["status"]), "value": x["count"]} for x in task_statuses]
+
     return {
         "total_clients": Client.objects.count(),
         "active_projects": Project.objects.filter(status=Project.Status.ACTIVE).count(),
@@ -56,4 +61,5 @@ def get_dashboard_metrics():
         "kpi": kpi,
         "monthly_income_chart": [{"label": x["month"].strftime("%Y-%m"), "value": float(x["total"] or 0)} for x in monthly_income],
         "annual_income_chart": [{"label": str(x["date__year"]), "value": float(x["total"] or 0)} for x in annual_income],
+        "task_status_chart": task_status_chart,
     }

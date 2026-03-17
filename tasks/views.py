@@ -1,5 +1,9 @@
+import json
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
 
 from accounts.permissions import GroupRequiredMixin
 from tasks.forms import TaskForm
@@ -28,3 +32,17 @@ class TaskCreateView(GroupRequiredMixin, CreateView):
 		context = super().get_context_data(**kwargs)
 		context["title"] = "Yangi task"
 		return context
+
+@login_required
+@require_POST
+def update_task_status(request):
+    try:
+        data = json.loads(request.body)
+        task_id = data.get('task_id')
+        new_status = data.get('status')
+        task = Task.objects.get(id=task_id)
+        task.status = new_status
+        task.save()
+        return JsonResponse({'success': True})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=400)

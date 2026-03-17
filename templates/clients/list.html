@@ -1,12 +1,148 @@
 {% extends 'base.html' %}
+{% block header_title %}Mijozlar Boshqaruvi{% endblock %}
+
 {% block content %}
-<section class="card">
-    <div class="header-row"><h1>Clients</h1><a class="btn" href="{% url 'clients:create' %}">+ Mijoz</a></div>
-    <table>
-        <tr><th>Nom</th><th>Telefon</th><th>Xizmat</th><th>Status</th><th>Narx</th></tr>
-        {% for item in clients %}
-            <tr><td>{{ item.company_or_name }}</td><td>{{ item.phone }}</td><td>{{ item.service_taken }}</td><td>{{ item.get_status_display }}</td><td>{{ item.project_price }}</td></tr>
-        {% endfor %}
-    </table>
-</section>
+<div class="flex flex-col h-full">
+
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Mijozlar Ro'yxati</h2>
+            <p class="text-sm text-gray-500">Barcha kompaniya va jismoniy shaxs mijozlari</p>
+        </div>
+        
+        <div class="flex gap-3">
+            <a href="{% url 'clients:create' %}" class="bg-brand-accent hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-soft transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Yangi Mijoz
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters & Actions Bar -->
+    <div class="bg-white p-4 rounded-t-xl border border-gray-200 border-b-0 flex flex-col md:flex-row justify-between items-center gap-4">
+        
+        <div class="flex items-center gap-2 w-full md:w-auto">
+            <div class="relative w-full md:w-72">
+                <input type="text" placeholder="Ism, telefon yoki detal..." class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-brand-accent bg-gray-50">
+                <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400"></i>
+            </div>
+            
+            <select class="border border-gray-200 rounded-lg text-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-brand-accent bg-gray-50 text-gray-600 appearance-none">
+                <option value="">Barcha statuslar</option>
+                <option value="new">Yangi</option>
+                <option value="in_progress">Jarayonda</option>
+                <option value="done">Tugagan</option>
+                <option value="canceled">Bekor qilingan</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button class="px-3 py-2 text-gray-600 bg-gray-50 border border-gray-200 rounded-lg text-sm hover:bg-gray-100 transition-colors tooltip" title="Eksport">
+                <i class="fa-solid fa-file-export border-none"></i> Eksport
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white border border-gray-200 rounded-b-xl shadow-soft overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse whitespace-nowrap">
+                <thead>
+                    <tr class="bg-gray-50/80 border-b border-gray-200">
+                        <th class="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer hover:text-brand-accent group">
+                            Mijoz Nomi
+                            <i class="fa-solid fa-arrow-down-a-z ml-1 text-gray-300 group-hover:text-brand-accent"></i>
+                        </th>
+                        <th class="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aloqa Ma'lumoti</th>
+                        <th class="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Xizmat turi</th>
+                        <th class="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Loyiha Narxi</th>
+                        <th class="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for item in clients %}
+                    <tr class="hover:bg-blue-50/30 transition-colors group cursor-default">
+                        <td class="py-4 px-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-brand-dark flex items-center justify-center text-white font-bold text-sm shadow-sm">
+                                    {{ item.company_or_name.0|upper }}
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-800 text-sm">{{ item.company_or_name }}</div>
+                                    <div class="text-xs text-gray-400 font-medium">Boshqaruvchi: {{ item.manager.username|default:"Biriktirilmagan" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="text-sm text-gray-700">
+                                {% if item.phone %}<a href="tel:{{ item.phone }}" class="hover:text-brand-accent"><i class="fa-solid fa-phone w-4 text-gray-400"></i> {{ item.phone }}</a><br>{% endif %}
+                                {% if item.telegram %}<span class="text-xs text-gray-500"><i class="fa-brands fa-telegram w-4 text-gray-400"></i> {{ item.telegram }}</span>{% endif %}
+                            </div>
+                        </td>
+                        <td class="py-4 px-6 hidden md:table-cell">
+                            <span class="text-sm font-medium text-gray-600 bg-gray-100 px-2.5 py-1 rounded-md">{{ item.service_taken }}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            {% if item.status == 'new' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-brand-accent">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-accent mr-1.5"></span> Yangi
+                                </span>
+                            {% elif item.status == 'in_progress' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-500 mr-1.5"></span> Jarayonda
+                                </span>
+                            {% elif item.status == 'done' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-brand-success">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-success mr-1.5"></span> Tugagan
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-brand-danger">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-danger mr-1.5"></span> Bekor qilingan
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-6 text-sm font-semibold text-gray-800 text-right">
+                            ${{ item.project_price|floatformat:2 }}
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button class="p-1.5 text-gray-400 hover:text-brand-accent rounded hover:bg-blue-50 transition-colors" title="Ko'rish">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="p-1.5 text-gray-400 hover:text-yellow-600 rounded hover:bg-yellow-50 transition-colors" title="Tahrirlash">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="p-1.5 text-gray-400 hover:text-brand-danger rounded hover:bg-red-50 transition-colors" title="O'chirish">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-12 text-center">
+                            <div class="flex flex-col items-center justify-center text-gray-400">
+                                <i class="fa-solid fa-box-open text-4xl mb-3"></i>
+                                <p class="text-sm font-medium">Hozircha mijozlar yo'q</p>
+                                <a href="{% url 'clients:create' %}" class="mt-2 text-brand-accent text-sm hover:underline">Yangi mijoz qo'shish</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="border-t border-gray-200 px-6 py-4 bg-gray-50 flex items-center justify-between">
+            <span class="text-sm text-gray-500">Jami: <span class="font-semibold text-gray-700">{{ clients|length }}</span> ta yozuv</span>
+            <div class="flex gap-1">
+                <button class="px-3 py-1 border border-gray-300 rounded text-sm text-gray-600 hover:bg-white disabled:opacity-50" disabled>Oldingi</button>
+                <button class="px-3 py-1 bg-brand-accent text-white rounded text-sm font-medium">1</button>
+                <button class="px-3 py-1 border border-gray-300 rounded text-sm text-gray-600 hover:bg-white">Keyingi</button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

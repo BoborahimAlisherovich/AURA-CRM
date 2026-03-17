@@ -1,33 +1,172 @@
 {% extends 'base.html' %}
+{% block header_title %}Kompaniya ko'rsatkichlari{% endblock %}
+
 {% block content %}
-<h1>Dashboard</h1>
-<div class="stats-grid">
-    <div class="stat"><h3>Jami mijozlar</h3><p>{{ total_clients }}</p></div>
-    <div class="stat"><h3>Aktiv loyihalar</h3><p>{{ active_projects }}</p></div>
-    <div class="stat"><h3>Tugagan loyihalar</h3><p>{{ completed_projects }}</p></div>
-    <div class="stat"><h3>Kechikkan tasklar</h3><p>{{ overdue_tasks }}</p></div>
-    <div class="stat"><h3>Oylik daromad</h3><p>{{ monthly_income }}</p></div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6 border-t-4 border-indigo-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wider mb-2">Jami mijozlar</h3>
+        <p class="text-3xl font-bold text-gray-800">{{ total_clients }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 border-t-4 border-blue-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wider mb-2">Aktiv loyihalar</h3>
+        <p class="text-3xl font-bold text-gray-800">{{ active_projects }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 border-t-4 border-green-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wider mb-2">Tugallangan loyihalar</h3>
+        <p class="text-3xl font-bold text-gray-800">{{ completed_projects }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 border-t-4 border-red-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wider mb-2">Kechikkan vazifalar</h3>
+        <p class="text-3xl font-bold text-gray-800">{{ overdue_tasks }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 border-t-4 border-yellow-500">
+        <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wider mb-2">Oylik daromad</h3>
+        <p class="text-3xl font-bold text-green-600">${{ monthly_income }}</p>
+    </div>
 </div>
-<div class="card">
-    <h2>KPI</h2>
-    <p>Deadline: {{ kpi.deadline_performance }} | Quality: {{ kpi.task_quality }} | Activity: {{ kpi.activity }} | Impact: {{ kpi.project_impact }}</p>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <div class="col-span-1 lg:col-span-2 bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Jamoaning asosiy samaradorlik ko'rsatkichlari (KPI)</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mb-6">
+            <div class="p-4 bg-gray-50 rounded-md">
+                <span class="block text-sm text-gray-500 mb-1">Muddatga yetkazish</span>
+                <span class="text-xl font-bold text-indigo-600">{{ kpi.deadline_performance }}</span>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-md">
+                <span class="block text-sm text-gray-500 mb-1">Sifat</span>
+                <span class="text-xl font-bold text-blue-600">{{ kpi.task_quality }}</span>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-md">
+                <span class="block text-sm text-gray-500 mb-1">Faollik</span>
+                <span class="text-xl font-bold text-green-600">{{ kpi.activity }}</span>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-md">
+                <span class="block text-sm text-gray-500 mb-1">Ta'sir (Impact)</span>
+                <span class="text-xl font-bold text-purple-600">{{ kpi.project_impact }}</span>
+            </div>
+        </div>
+
+        <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Eng Yaxshi Xodimlar (KPI Leaderboard)</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50">
+                        <th class="py-2 px-4 font-semibold text-gray-600 text-sm">O'rin</th>
+                        <th class="py-2 px-4 font-semibold text-gray-600 text-sm">Xodim</th>
+                        <th class="py-2 px-4 font-semibold text-gray-600 text-sm text-right">Bajarilgan vazifalar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for emp in top_employees %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3 px-4 font-bold {% if forloop.counter == 1 %}text-yellow-500{% elif forloop.counter == 2 %}text-gray-400{% elif forloop.counter == 3 %}text-amber-700{% else %}text-gray-500{% endif %}">
+                            #{{ forloop.counter }}
+                        </td>
+                        <td class="py-3 px-4 flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-brand-accent text-white flex items-center justify-center font-bold text-xs">
+                                {{ emp.username.0|upper }}
+                            </div>
+                            <span class="font-medium text-gray-800">{{ emp.username }}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-semibold text-brand-success">
+                            {{ emp.done_tasks }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center py-4 text-gray-500">Ma'lumot topilmadi</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="col-span-1 bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Vazifalar Holati</h2>
+        <div class="relative h-64 flex justify-center">
+            <canvas id="taskStatusChart"></canvas>
+        </div>
+    </div>
 </div>
-<div class="chart-grid">
-    <section class="card"><h2>Oylik daromad</h2><canvas id="monthlyChart"></canvas></section>
-    <section class="card"><h2>Yillik daromad</h2><canvas id="annualChart"></canvas></section>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Oylik Moliya Oqimi</h2>
+        <div class="relative h-64">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Yillik Moliya Oqimi</h2>
+        <div class="relative h-64">
+            <canvas id="annualChart"></canvas>
+        </div>
+    </div>
 </div>
+
 {{ monthly_income_chart|json_script:"monthly-chart-data" }}
 {{ annual_income_chart|json_script:"annual-chart-data" }}
+{{ task_status_chart|json_script:"task-status-data" }}
+
 <script>
-const monthlyData = JSON.parse(document.getElementById('monthly-chart-data').textContent);
-const annualData = JSON.parse(document.getElementById('annual-chart-data').textContent);
-new Chart(document.getElementById('monthlyChart'), {
-    type: 'line',
-    data: {labels: monthlyData.map(x => x.label), datasets: [{label: 'Daromad', data: monthlyData.map(x => x.value)}]}
-});
-new Chart(document.getElementById('annualChart'), {
-    type: 'bar',
-    data: {labels: annualData.map(x => x.label), datasets: [{label: 'Daromad', data: annualData.map(x => x.value)}]}
+document.addEventListener('DOMContentLoaded', function() {
+    const monthlyData = JSON.parse(document.getElementById('monthly-chart-data').textContent);
+    const annualData = JSON.parse(document.getElementById('annual-chart-data').textContent);
+    const taskStatusData = JSON.parse(document.getElementById('task-status-data').textContent || '[]');
+    
+    // Task Status Pie Chart
+    if(taskStatusData.length > 0 && document.getElementById('taskStatusChart')) {
+        new Chart(document.getElementById('taskStatusChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: taskStatusData.map(x => x.label),
+                datasets: [{
+                    data: taskStatusData.map(x => x.value),
+                    backgroundColor: ['#3B82F6', '#F59E0B', '#A855F7', '#22C55E', '#EF4444'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+
+    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: monthlyData.map(x => x.label), 
+            datasets: [{
+                label: 'Oylik Daromad', 
+                data: monthlyData.map(x => x.value),
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+    
+    new Chart(document.getElementById('annualChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: annualData.map(x => x.label), 
+            datasets: [{
+                label: 'Yillik Daromad', 
+                data: annualData.map(x => x.value),
+                backgroundColor: '#10b981',
+                borderRadius: 4
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
 });
 </script>
 {% endblock %}

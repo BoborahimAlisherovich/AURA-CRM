@@ -1,39 +1,224 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AURA CRM</title>
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <title>AURA Group - Enterprise Management</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons & Charts & Tailwind -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind Config for Branding -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0F172A',
+                            accent: '#3B82F6',
+                            success: '#22C55E',
+                            danger: '#EF4444',
+                            warning: '#F59E0B',
+                            light: '#F8FAFC',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 10px rgba(0, 0, 0, 0.05)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: #94A3B8; /* Slate 400 */
+            border-radius: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+            margin-bottom: 0.25rem;
+        }
+        .sidebar-link i {
+            margin-right: 0.875rem;
+            font-size: 1.1rem;
+            width: 1.5rem;
+            text-align: center;
+        }
+        .sidebar-link:hover {
+            background-color: rgba(255,255,255,0.05);
+            color: white;
+            transform: translateX(2px);
+        }
+        .sidebar-link.active {
+            background-color: #3B82F6; /* Brand accent */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+        }
+        /* Scrollbar customization */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        
+        /* Modern Card styles */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+    </style>
 </head>
-<body>
-    <div class="layout">
-        <aside class="sidebar">
-            <div class="brand">AURA CRM</div>
-            <nav>
-                <a href="{% url 'dashboard:home' %}">Dashboard</a>
-                <a href="{% url 'clients:list' %}">Clients</a>
-                <a href="{% url 'leads:list' %}">Leads</a>
-                <a href="{% url 'projects:list' %}">Projects</a>
-                <a href="{% url 'tasks:list' %}">Tasks</a>
-                <a href="{% url 'employees:list' %}">Employees</a>
-                <a href="{% url 'finance:list' %}">Finance</a>
-                <a href="{% url 'startups:list' %}">Startup Ideas</a>
-                <a href="{% url 'reports:index' %}">Reports</a>
-                <a href="{% url 'accounts:create_user' %}">Settings</a>
-            </nav>
-            <a class="logout" href="{% url 'accounts:logout' %}">Logout</a>
-        </aside>
-        <main class="content">
+<body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden antialiased">
+    
+    <!-- Sidebar -->
+    <aside class="w-64 bg-brand-dark text-white flex flex-col shadow-2xl z-20 flex-shrink-0 transition-all duration-300">
+        <!-- Logo -->
+        <div class="h-16 flex items-center px-6 border-b border-gray-800/50">
+            <div class="flex items-center gap-2 text-brand-accent">
+                <i class="fa-solid fa-layer-group text-2xl"></i>
+                <span class="text-xl font-bold tracking-wide text-white">AURA<span class="text-brand-accent">.</span></span>
+            </div>
+        </div>
+
+        <!-- Menu -->
+        <nav class="flex-1 overflow-y-auto py-6 px-3 custom-scrollbar">
+            <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 px-3">Asosiy Menu</div>
+            
+            <a href="{% url 'dashboard:home' %}" class="sidebar-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i> Dashboard
+            </a>
+            <a href="{% url 'clients:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'clients' %}active{% endif %}">
+                <i class="fa-solid fa-users"></i> Mijozlar
+            </a>
+            <a href="{% url 'leads:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'leads' %}active{% endif %}">
+                <i class="fa-solid fa-filter"></i> Lidlar
+            </a>
+            <a href="{% url 'projects:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'projects' %}active{% endif %}">
+                <i class="fa-solid fa-briefcase"></i> Loyihalar
+            </a>
+            
+            <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2 px-3">Kompaniya</div>
+            
+            <a href="{% url 'tasks:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'tasks' %}active{% endif %}">
+                <i class="fa-solid fa-check-double"></i> Vazifalar
+            </a>
+            <a href="{% url 'employees:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'employees' %}active{% endif %}">
+                <i class="fa-solid fa-address-card"></i> Xodimlar
+            </a>
+            <a href="{% url 'finance:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'finance' %}active{% endif %}">
+                <i class="fa-solid fa-wallet"></i> Moliya
+            </a>
+            <a href="{% url 'reports:index' %}" class="sidebar-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie"></i> Hisobotlar
+            </a>
+            
+            <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2 px-3">Tizim</div>
+            
+            <a href="{% url 'startups:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'startups' %}active{% endif %}">
+                <i class="fa-solid fa-lightbulb"></i> Startaplar
+            </a>
+            <a href="{% url 'accounts:create_user' %}" class="sidebar-link {% if request.resolver_match.app_name == 'accounts' %}active{% endif %}">
+                <i class="fa-solid fa-gear"></i> Sozlamalar
+            </a>
+        </nav>
+        
+        <!-- User Mini Profile -->
+        <div class="p-4 border-t border-gray-800/50 bg-gray-900/50">
+            <div class="flex items-center gap-3 mb-3 px-2">
+                <div class="w-10 h-10 rounded-full bg-brand-accent flex items-center justify-center text-white font-bold shadow-md">
+                    {{ request.user.username.0|upper }}
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-medium text-white truncate">{{ request.user.username }}</p>
+                    <p class="text-xs text-gray-400 truncate">{{ request.user.email|default:"Admin" }}</p>
+                </div>
+            </div>
+            <a href="{% url 'accounts:logout' %}" class="w-full flex items-center justify-center gap-2 p-2 text-sm text-gray-300 hover:text-white hover:bg-red-500/20 rounded-md transition-colors border border-transparent hover:border-red-500/30">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Tizimdan chiqish
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content wrapper -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-brand-light relative">
+        
+        <!-- Top Navbar -->
+        <header class="h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-6 z-10 sticky top-0">
+            
+            <div class="flex items-center gap-4 flex-1">
+                <!-- Page Title -->
+                <h2 class="text-xl font-bold text-gray-800 hidden sm:block">{% block header_title %}Bosh sahifa{% endblock %}</h2>
+                
+                <!-- Search -->
+                <div class="ml-6 flex-1 max-w-md relative hidden md:block">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                    </div>
+                    <input type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-accent focus:border-brand-accent sm:text-sm transition-all" placeholder="Tizim bo'ylab qidirish... (Tez kunda)">
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-4">
+                <!-- Notifications -->
+                <button class="relative p-2 text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-100">
+                    <i class="fa-regular fa-bell text-xl"></i>
+                    <span class="absolute top-1 right-1 block w-2.5 h-2.5 rounded-full bg-brand-danger ring-2 ring-white"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 scroll-smooth">
+            <!-- Toast Notifications Container -->
             {% if messages %}
+                <div class="mb-6 space-y-2 z-50">
                 {% for message in messages %}
-                    <div class="alert">{{ message }}</div>
+                    <div class="flex items-center p-4 rounded-lg shadow-sm border
+                        {% if message.tags == 'success' %}bg-green-50 border-green-200 text-green-800
+                        {% elif message.tags == 'error' %}bg-red-50 border-red-200 text-red-800
+                        {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}
+                        animate-[slideIn_0.3s_ease-out]">
+                        
+                        <div class="flex-shrink-0 mr-3">
+                            {% if message.tags == 'success' %}
+                                <i class="fa-solid fa-circle-check text-green-500 text-lg"></i>
+                            {% elif message.tags == 'error' %}
+                                <i class="fa-solid fa-circle-exclamation text-red-500 text-lg"></i>
+                            {% else %}
+                                <i class="fa-solid fa-circle-info text-blue-500 text-lg"></i>
+                            {% endif %}
+                        </div>
+                        <div class="text-sm font-medium">{{ message }}</div>
+                    </div>
                 {% endfor %}
+                </div>
             {% endif %}
-            {% block content %}{% endblock %}
-        </main>
-    </div>
+            
+            <!-- Page Content -->
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
 </body>
 </html>

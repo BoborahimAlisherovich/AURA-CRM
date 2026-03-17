@@ -1,12 +1,175 @@
 {% extends 'base.html' %}
+{% block header_title %}Vazifalar (Kanban){% endblock %}
+
 {% block content %}
-<section class="card">
-    <div class="header-row"><h1>Tasks</h1><a class="btn" href="{% url 'tasks:create' %}">+ Task</a></div>
-    <table>
-        <tr><th>Nomi</th><th>Turi</th><th>Deadline</th><th>Priority</th><th>Status</th></tr>
-        {% for item in tasks %}
-            <tr><td>{{ item.title }}</td><td>{{ item.get_task_type_display }}</td><td>{{ item.deadline }}</td><td>{{ item.get_priority_display }}</td><td>{{ item.get_status_display }}</td></tr>
-        {% endfor %}
-    </table>
-</section>
+<div class="flex flex-col h-full">
+    <!-- Top actions -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Barcha vazifalar</h2>
+            <p class="text-sm text-gray-500">Loyiha va shaxsiy topshiriqlarni boshqarish</p>
+        </div>
+        <div class="flex gap-3">
+            <!-- Search & Filters would go here -->
+            <div class="relative">
+                <input type="text" placeholder="Vazifa qidirish..." class="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-brand-accent focus:border-brand-accent">
+                <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400"></i>
+            </div>
+            <a href="{% url 'tasks:create' %}" class="bg-brand-accent hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-soft transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Yangi Vazifa
+            </a>
+        </div>
+    </div>
+
+    <!-- Kanban Board Grid -->
+    <div class="flex-1 flex gap-6 overflow-x-auto pb-4 items-start select-none">
+        
+        <!-- Column 1: Yangi -->
+        <div class="flex-shrink-0 w-80 bg-gray-100 rounded-xl rounded-t-xl overflow-hidden flex flex-col max-h-full">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-700 text-sm flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-400"></span> Yangi
+                </h3>
+                <span class="bg-gray-200 text-gray-600 text-xs px-2 py-0.5 rounded-full font-semibold">
+                    {{ tasks|length }} <!-- Real counts via JS or filter ideally, simulating now -->
+                </span>
+            </div>
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 kanban-column" data-status="new">
+                {% for task in tasks %}
+                    {% if task.status == 'new' %}
+                        {% include 'tasks/_kanban_card.html' %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Column 2: Jarayonda -->
+        <div class="flex-shrink-0 w-80 bg-gray-100 rounded-xl rounded-t-xl overflow-hidden flex flex-col max-h-full">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-700 text-sm flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-yellow-400"></span> Jarayonda
+                </h3>
+            </div>
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 kanban-column" data-status="in_progress">
+                {% for task in tasks %}
+                    {% if task.status == 'in_progress' %}
+                        {% include 'tasks/_kanban_card.html' %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Column 3: Tekshiruvda -->
+        <div class="flex-shrink-0 w-80 bg-gray-100 rounded-xl rounded-t-xl overflow-hidden flex flex-col max-h-full">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-700 text-sm flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-purple-400"></span> Tekshiruvda
+                </h3>
+            </div>
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 kanban-column" data-status="in_review">
+                {% for task in tasks %}
+                    {% if task.status == 'in_review' %}
+                        {% include 'tasks/_kanban_card.html' %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Column 4: Tugallangan -->
+        <div class="flex-shrink-0 w-80 bg-gray-100 rounded-xl rounded-t-xl overflow-hidden flex flex-col max-h-full">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-700 text-sm flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span> Tugallangan
+                </h3>
+            </div>
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 kanban-column" data-status="done">
+                {% for task in tasks %}
+                    {% if task.status == 'done' %}
+                        {% include 'tasks/_kanban_card.html' %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Column 5: Qaytarilgan -->
+        <div class="flex-shrink-0 w-80 bg-gray-100 rounded-xl rounded-t-xl overflow-hidden flex flex-col max-h-full">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-700 text-sm flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span> Qaytarilgan
+                </h3>
+            </div>
+            <div class="p-3 flex-1 overflow-y-auto space-y-3 kanban-column" data-status="returned">
+                {% for task in tasks %}
+                    {% if task.status == 'returned' %}
+                        {% include 'tasks/_kanban_card.html' %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% csrf_token %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const columns = document.querySelectorAll('.kanban-column');
+        const cards = document.querySelectorAll('.kanban-card');
+        let draggedCard = null;
+
+        cards.forEach(card => {
+            card.addEventListener('dragstart', () => {
+                draggedCard = card;
+                setTimeout(() => card.classList.add('opacity-50'), 0);
+            });
+
+            card.addEventListener('dragend', () => {
+                draggedCard.classList.remove('opacity-50');
+                draggedCard = null;
+            });
+        });
+
+        columns.forEach(column => {
+            column.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                column.classList.add('bg-gray-200'); // hover effect
+            });
+
+            column.addEventListener('dragleave', () => {
+                column.classList.remove('bg-gray-200');
+            });
+
+            column.addEventListener('drop', (e) => {
+                e.preventDefault();
+                column.classList.remove('bg-gray-200');
+                
+                if (draggedCard) {
+                    column.appendChild(draggedCard);
+                    const taskId = draggedCard.getAttribute('data-task-id');
+                    const newStatus = column.getAttribute('data-status');
+                    updateTaskStatus(taskId, newStatus);
+                }
+            });
+        });
+
+        function updateTaskStatus(taskId, status) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            fetch("{% url 'tasks:update_status' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({ task_id: taskId, status: status })
+            }).then(response => response.json())
+              .then(data => {
+                  if(!data.success) {
+                      console.error("Xato yuz berdi:", data.error);
+                      alert("Holatni yangilashda xato yuz berdi!");
+                  }
+              });
+        }
+    });
+</script>
 {% endblock %}

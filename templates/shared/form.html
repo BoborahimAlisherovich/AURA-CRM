@@ -1,11 +1,85 @@
 {% extends 'base.html' %}
+{% block header_title %}{{ title }}{% endblock %}
+
 {% block content %}
-<section class="card">
-    <h1>{{ title }}</h1>
-    <form method="post" enctype="multipart/form-data" class="form-grid">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn">Saqlash</button>
-    </form>
-</section>
+<div class="max-w-2xl mx-auto mt-4">
+    <div class="bg-white rounded-xl shadow-card border border-gray-100 overflow-hidden">
+        
+        <div class="px-6 py-5 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-gray-800">{{ title }}</h2>
+            <button type="button" onclick="history.back()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="p-6 space-y-6">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm mb-6">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 gap-6">
+                {% for field in form %}
+                <div class="relative w-full group">
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                        {{ field.label }} {% if field.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    <div class="mt-1">
+                        <!-- Handle differently based on field type if needed, but adding basic Tailwind form classes to all -->
+                        {{ field }}
+                    </div>
+                    {% if field.help_text %}
+                        <p class="mt-1 text-xs text-gray-400">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% if field.errors %}
+                        <p class="mt-1 text-xs text-red-500 font-medium">
+                            {{ field.errors|striptags }}
+                        </p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="pt-6 border-t border-gray-100 flex items-center justify-end gap-3">
+                <button type="button" onclick="history.back()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent transition-colors">
+                    Bekor qilish
+                </button>
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-brand-accent border border-transparent rounded-lg shadow-sm hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i> Saqlash
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Styling auto-generated Django fields properly */
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], 
+    select, textarea, input[type="date"], input[type="datetime-local"] {
+        width: 100%;
+        border: 1px solid #E5E7EB;
+        border-radius: 0.5rem;
+        padding: 0.625rem 0.875rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+        background-color: #F9FAFB;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, 
+    input[type="number"]:focus, select:focus, textarea:focus, input[type="date"]:focus {
+        background-color: #ffffff;
+        outline: none;
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    input[type="checkbox"] {
+        border-radius: 0.25rem;
+        color: #3B82F6;
+        width: 1rem;
+        height: 1rem;
+        margin-right: 0.5rem;
+    }
+</style>
 {% endblock %}

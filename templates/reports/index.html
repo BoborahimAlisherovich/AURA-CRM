@@ -1,7 +1,112 @@
 {% extends 'base.html' %}
+{% block header_title %}Kompaniya Moliyaviy Holati (Hisobot){% endblock %}
+
 {% block content %}
-<section class="card">
-    <h1>Reports</h1>
-    <p>Bu bo'limda keyingi versiyada chuqur analitik hisobotlar qo'shiladi.</p>
-</section>
+<div class="mb-6 flex justify-between items-center">
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800">Umumiy Moliyaviy Hisobot</h2>
+        <p class="text-gray-500 text-sm">Barcha davrlar bo'yicha daromadlar va xarajatlar</p>
+    </div>
+    <div>
+        <a href="{% url 'finance:list' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md shadow-sm transition-colors text-sm font-medium">
+            <i class="fas fa-plus mr-1"></i> Yangi yozuv qo'shish
+        </a>
+    </div>
+</div>
+
+<!-- Umumiy Ko'rsatkichlar -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center">
+        <h3 class="text-gray-500 text-sm font-semibold uppercase tracking-wider mb-2">Jami Daromad</h3>
+        <p class="text-4xl font-bold text-green-600">${{ total_income|floatformat:2 }}</p>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center">
+        <h3 class="text-gray-500 text-sm font-semibold uppercase tracking-wider mb-2">Jami Xarajat</h3>
+        <p class="text-4xl font-bold text-red-600">${{ total_expense|floatformat:2 }}</p>
+    </div>
+    
+    <div class="bg-{% if net_profit >= 0 %}green{% else %}red{% endif %}-50 rounded-lg shadow-sm border border-{% if net_profit >= 0 %}green{% else %}red{% endif %}-200 p-6 flex flex-col items-center justify-center">
+        <h3 class="text-{% if net_profit >= 0 %}green{% else %}red{% endif %}-800 text-sm font-semibold uppercase tracking-wider mb-2">Sof Foyda (Net Profit)</h3>
+        <p class="text-4xl font-bold text-{% if net_profit >= 0 %}green{% else %}red{% endif %}-700">${{ net_profit|floatformat:2 }}</p>
+    </div>
+</div>
+
+<div class="mt-8 mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">Joriy Oy ({{ current_month }})</h2>
+    <p class="text-gray-500 text-sm">Shuoy davomidagi aylanma mablag'lar</p>
+</div>
+
+<!-- Oylik Ko'rsatkichlar -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex items-center">
+        <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4 text-xl"><i class="fas fa-arrow-down"></i></div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Oylik Daromad</p>
+            <p class="text-2xl font-semibold text-gray-900">${{ monthly_income|floatformat:2 }}</p>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex items-center">
+        <div class="p-3 rounded-full bg-red-100 text-red-600 mr-4 text-xl"><i class="fas fa-arrow-up"></i></div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Oylik Xarajat</p>
+            <p class="text-2xl font-semibold text-gray-900">${{ monthly_expense|floatformat:2 }}</p>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex items-center">
+        <div class="p-3 rounded-full bg-indigo-100 text-indigo-600 mr-4 text-xl">
+            <i class="fas fa-wallet"></i>
+        </div>
+        <div>
+            <p class="text-sm font-medium text-gray-500">Sof Oylik Foyda</p>
+            <p class="text-2xl font-semibold text-gray-900">${{ monthly_profit|floatformat:2 }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- So'nggi tranzaksiyalar -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <h3 class="text-lg font-medium text-gray-800">So'nggi 10 Tranzaksiya</h3>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-gray-100 border-b border-gray-200">
+                <tr>
+                    <th class="py-3 px-6 font-semibold text-gray-600 text-sm uppercase">Sana</th>
+                    <th class="py-3 px-6 font-semibold text-gray-600 text-sm uppercase">Tavsif (Sarlavha)</th>
+                    <th class="py-3 px-6 font-semibold text-gray-600 text-sm uppercase">Toifa</th>
+                    <th class="py-3 px-6 font-semibold text-gray-600 text-sm uppercase">Turi</th>
+                    <th class="py-3 px-6 font-semibold text-gray-600 text-sm uppercase text-right">Summa</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 bg-white">
+                {% for tx in recent_transactions %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="py-4 px-6 text-sm text-gray-600 whitespace-nowrap">{{ tx.date|date:"d.m.Y" }}</td>
+                    <td class="py-4 px-6 text-sm text-gray-800 font-medium">{{ tx.title }}</td>
+                    <td class="py-4 px-6 text-sm text-gray-500">{{ tx.service_category|default:"-" }}</td>
+                    <td class="py-4 px-6 text-sm">
+                        {% if tx.entry_type == 'income' %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Daromad</span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Xarajat</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-4 px-6 text-sm font-bold text-right {% if tx.entry_type == 'income' %}text-green-600{% else %}text-red-600{% endif %}">
+                        {% if tx.entry_type == 'income' %}+{% else %}-{% endif %}${{ tx.amount|floatformat:2 }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-8 px-6 text-center text-gray-500">Hech qanday tranzaksiya mavjud emas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
